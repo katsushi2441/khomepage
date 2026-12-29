@@ -1,0 +1,8 @@
+<?php
+// 名前を toiawase_config.php に変えて使う。
+return [
+    'okurisaki'  => 'info@example.co.jp',      // 問い合わせを受け取るアドレス
+    'sashidashi' => 'web@example.co.jp',       // 差出人。ホームページと同じドメインのアドレスにする
+    'kenmei'     => 'ホームページからの問い合わせ',
+    'denwa'      => '000-000-0000',
+];

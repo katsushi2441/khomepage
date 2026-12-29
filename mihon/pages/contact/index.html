@@ -1,0 +1,13 @@
+題名: 問い合わせ
+説明: 見本工務店への問い合わせのページです。フォームか、お電話でご相談ください。
+
+<p>お急ぎのときは、お電話（<a href="tel:{{電話}}">{{電話}}</a>・{{受付}}）が早くつながります。</p>
+<form action="/toiawase.php" method="post">
+<label>お名前（必須）<input name="name" required maxlength="50" autocomplete="name"></label>
+<label>メールアドレス（必須）<input name="email" type="email" required maxlength="100" autocomplete="email"></label>
+<label>電話番号<input name="tel" type="tel" maxlength="20" autocomplete="tel"></label>
+<label>ご相談の内容（必須）<textarea name="body" rows="7" required maxlength="3000"></textarea></label>
+<div class="kakusu" aria-hidden="true"><label>この欄は書かないでください<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="d"><input type="checkbox" name="doui" value="1" required><span><a href="/privacy/">個人情報の扱い</a>を読み、同意します</span></label>
+<p><button>送る</button></p>
+</form>
