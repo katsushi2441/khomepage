@@ -26,6 +26,8 @@ try:
     r = run('tsukuru.py', F); ok('行き先を書いていないと作らない', r.returncode != 0 and '新しいURLが空' in r.stderr, r.stderr)
     for x in h[1:]: x[1] = {'/?page_id=12': '/reform/', '/works/2019/toilet.html': '/works/toilet/', '/campaign2018/': 'なし'}.get(x[0], '/works/kitchen/' if '%' in x[0] else x[0])
     def kaku(): csv.writer(open(F / 'hikkoshi.csv', 'w', encoding='utf-8-sig', newline='')).writerows(h)
+    kaku(); tx = (F / 'hikkoshi.csv').read_text(encoding='utf-8-sig').splitlines(); (F / 'hikkoshi.csv').write_text('\n'.join(tx[:-1]), encoding='utf-8-sig'); r = run('tanaoroshi.py', mae, F, '--matsu', '0'); h2 = list(csv.reader(open(F / 'hikkoshi.csv', encoding='utf-8-sig')))
+    ok('もう一度読むと、書いた行は残り、無い行だけが足される', '1行を足しました' in r.stdout and h2[:-1] == h[:-1] and h2[-1][0] == h[-1][0], (r.stdout[-200:], h2))
     kaku(); r = run('tsukuru.py', F); ok('作れる（転送4件）', '転送 4件' in r.stdout, r.stdout + r.stderr)
     (F / 'koukai/toiawase_config.php').write_text("<?php return ['okurisaki'=>'info@example.co.jp','sashidashi'=>'web@example.co.jp','denwa'=>'000-000-0000'];")
     (t / 'm.ini').write_text('sendmail_path = "/okuru.sh"\n'); (t / 'okuru.sh').write_text('#!/bin/sh\necho "ARGS $*" >> /tmp/mail.txt\ncat >> /tmp/mail.txt\n'); (t / 'okuru.sh').chmod(0o755); subprocess.run(['chmod', '-R', 'a+rX', t])

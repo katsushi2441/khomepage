@@ -111,13 +111,20 @@ def main():
         for i, (u, (st, saki, p, typ)) in enumerate(mita.items(), 1):
             h = p.honbun(); w.writerow([u, st, saki, p.t.strip(), p.d, re.sub(r'\s+', ' ', p.h1).strip(), len(re.sub(r'[\s#-]', '', h)), p.img, 'あり' if p.form else '', 'あり' if p.noindex else '', len(kara.get(u, set()) - {u}), kensaku.get(u, '')])
             if h: (out / 'naiyou' / f'{i:03d}.md').write_text(f'URL: {u}\n題名: {p.t.strip()}\n説明: {p.d}\n\n{h}\n', encoding='utf-8')
-    hk = out / 'hikkoshi.csv'
-    if hk.exists(): print('hikkoshi.csv はすでにあるので、上書きしていません')
-    else:
-        with open(hk, 'w', encoding='utf-8-sig', newline='') as f:
-            w = csv.writer(f); w.writerow(['前のURL', '新しいURL', 'メモ'])
-            for u, (st, saki, p, typ) in mita.items():
-                if st == 200: s = urlsplit(u); w.writerow([s.path + ('?' + s.query if s.query else ''), '' if s.query else s.path, '書く' if s.query else ''])
+    hk = out / 'hikkoshi.csv'; aru = set()          # すでに書いた行は変えず、新しく見つかったページだけを下に足す
+    if hk.exists():
+        with open(hk, encoding='utf-8-sig', newline='') as f: aru = {r[0].strip() for r in csv.reader(f) if r}
+    tasu = []
+    for u, v in mita.items():
+        s = urlsplit(u); k = s.path + ('?' + s.query if s.query else '')
+        if v[0] == 200 and k not in aru: tasu.append([k, '' if s.query else s.path, '書く' if s.query else ''])
+    owari = hk.read_bytes()[-1:] if hk.exists() else b'\n'
+    with open(hk, 'a', encoding='utf-8' if hk.exists() else 'utf-8-sig', newline='') as f:
+        if owari not in (b'\n', b''): f.write('\r\n')
+        w = csv.writer(f)
+        if not aru: w.writerow(['前のURL', '新しいURL', 'メモ'])
+        w.writerows(tasu)
+    if aru: print(f'hikkoshi.csv は書いた行をそのまま残し、{len(tasu)}行を足しました')
     if len(mita) >= a.saidai and machi: print(f'注意: {a.saidai}ページで止めました。--saidai で増やせます')
     ko = [u for u, v in mita.items() if v[0] == 200 and not kara.get(u, set()) - {u} and u != totonoeru(moto, moto)]
     print(f'できました: {out / "tanaoroshi.csv"}（{len(mita)}ページ・開けない {sum(v[0] >= 400 or not v[0] for v in mita.values())}・転送 {sum(300 <= v[0] < 400 for v in mita.values())}・どこからもリンクが無い {len(ko)}）')
